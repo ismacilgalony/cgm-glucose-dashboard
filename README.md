@@ -60,7 +60,7 @@ All of the analysis SQL lives in plain `.sql` files. The API loads and runs them
 **Requirements:** [.NET 8 SDK](https://dotnet.microsoft.com/download). Nothing else is needed: SQLite is embedded, and the charts load from a CDN.
 
 ```bash
-git clone https://github.com/ismailgalony/cgm-glucose-dashboard.git
+git clone https://github.com/ismacilgalony/cgm-glucose-dashboard.git
 cd cgm-glucose-dashboard
 
 # 1. Load data: either the included synthetic sample...
