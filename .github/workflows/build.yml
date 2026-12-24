@@ -1,0 +1,29 @@
+name: build
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build
+        run: dotnet build GlucoseDashboard.sln -c Release
+
+      - name: Import the synthetic sample data (smoke test)
+        run: |
+          dotnet run --project src/GlucoseDashboard.Importer -c Release --no-build -- \
+            import data/sample/sample_clarity_export.csv --log data/sample/sample_activity_log.csv
+
+      - name: Start the API and check it answers
+        run: |
+          dotnet run --project src/GlucoseDashboard.Web -c Release --no-build --no-launch-profile --urls http://localhost:5080 &
+          for i in $(seq 1 30); do curl -sf http://localhost:5080/api/summary && break; sleep 1; done
+          curl -sf http://localhost:5080/api/summary | grep -q readingCount

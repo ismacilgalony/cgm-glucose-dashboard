@@ -1,0 +1,16 @@
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/*.csv
+data/real/
+
+!data/sample/
+!data/sample/*.csv

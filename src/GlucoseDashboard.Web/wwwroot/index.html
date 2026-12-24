@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CGM Glucose Dashboard</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>CGM Glucose Dashboard</h1>
+      <p class="subtitle" id="subtitle">Loading&hellip;</p>
+    </div>
+    <div class="filters" role="group" aria-label="Date range">
+      <div class="presets" id="presets">
+        <button type="button" data-days="1">24 h</button>
+        <button type="button" data-days="7">7 days</button>
+        <button type="button" data-days="14">14 days</button>
+        <button type="button" data-days="30">30 days</button>
+        <button type="button" data-days="all" class="active">All</button>
+      </div>
+      <label>From <input type="date" id="from"></label>
+      <label>To <input type="date" id="to"></label>
+    </div>
+  </header>
+
+  <main>
+    <div id="error" class="error" hidden></div>
+
+    <section class="kpis" id="kpis" aria-label="Summary"></section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Time in range</h2>
+        <span class="hint">Target: &gt;70% in 70&ndash;180 mg/dL, &lt;4% below 70, &lt;1% below 54</span>
+      </div>
+      <div class="tir-bar" id="tirBar" role="img" aria-label="Time in range breakdown"></div>
+      <ul class="tir-legend" id="tirLegend"></ul>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Glucose trend</h2>
+        <div class="toggles">
+          <label><input type="checkbox" id="showMeals" checked> Meals</label>
+          <label><input type="checkbox" id="showExercise" checked> Exercise</label>
+          <label><input type="checkbox" id="showEvents" checked> Shade high/low events</label>
+        </div>
+      </div>
+      <ul class="legend" id="trendLegend"></ul>
+      <div class="chart-wrap tall"><canvas id="trendChart" aria-label="Glucose over time"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Patterns found</h2><span class="hint">Generated from the queries below for the selected range</span></div>
+      <ul class="insights" id="insights"></ul>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Daily profile by hour</h2><span class="hint">Median with 25&ndash;75% and 10&ndash;90% bands</span></div>
+        <ul class="legend" id="agpLegend"></ul>
+        <div class="chart-wrap"><canvas id="agpChart" aria-label="Glucose percentiles by hour of day"></canvas></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Time of day</h2></div>
+        <div class="table-wrap"><table id="blocksTable"></table></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Weekly heatmap</h2>
+        <div class="toggles" role="radiogroup" aria-label="Heatmap metric">
+          <label><input type="radio" name="heatMetric" value="mean_mgdl" checked> Average glucose</label>
+          <label><input type="radio" name="heatMetric" value="pct_high"> % above 180</label>
+          <label><input type="radio" name="heatMetric" value="pct_low"> % below 70</label>
+        </div>
+      </div>
+      <div class="heatmap" id="heatmap"></div>
+      <div class="heat-scale" id="heatScale"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Daily time in range</h2></div>
+      <ul class="legend" id="dailyLegend"></ul>
+      <div class="chart-wrap"><canvas id="dailyChart" aria-label="Time in range per day"></canvas></div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-head"><h2>Meal response</h2><span class="hint">Average rise from pre-meal baseline to peak (3 h window)</span></div>
+        <div class="chart-wrap short"><canvas id="mealChart" aria-label="Average glucose rise by meal"></canvas></div>
+        <p class="stat-line" id="walkStat"></p>
+      </section>
+
+      <section class="card">
+        <div class="card-head"><h2>Biggest spikes by food</h2><span class="hint">Foods eaten 2+ times</span></div>
+        <div class="table-wrap"><table id="foodTable"></table></div>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="card-head"><h2>Exercise</h2><span class="hint">Change during the workout and lowest value in the 6 h after</span></div>
+      <div class="table-wrap"><table id="exerciseTable"></table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>High &amp; low events</h2>
+        <div class="toggles" role="radiogroup" aria-label="Event type">
+          <label><input type="radio" name="eventType" value="" checked> All</label>
+          <label><input type="radio" name="eventType" value="high"> High</label>
+          <label><input type="radio" name="eventType" value="low"> Low</label>
+        </div>
+      </div>
+      <p class="hint">An event = 15+ minutes above 180 or below 70 mg/dL. Level 2 = above 250 or below 54.</p>
+      <div class="table-wrap scroll"><table id="eventsTable"></table></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h2>Meal log</h2></div>
+      <div class="table-wrap scroll"><table id="mealsTable"></table></div>
+    </section>
+  </main>
+
+  <footer>
+    Personal data project &middot; Dexcom Clarity export &rarr; C# importer &rarr; SQLite &rarr; ASP.NET API &rarr; Chart.js.
+    Not medical advice.
+  </footer>
+
+  <div class="tooltip" id="heatTip" role="tooltip" hidden></div>
+  <script src="js/app.js"></script>
+</body>
+</html>
