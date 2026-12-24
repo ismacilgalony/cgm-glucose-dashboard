@@ -4,7 +4,7 @@ A personal data project that takes the raw export from a **Dexcom continuous glu
 
 A Dexcom sensor records a reading every 5 minutes, which is **288 readings a day and about 17,000 over two months**. That's too many to read one at a time, so this project does the analysis for you.
 
-**Project history:** The commits here date from December 2026, but I started this project in February 2026. I have maintained all of its files since I started it.
+**Project history:** The commits here date from December 2026, but I started this project in February 2026. I have maintained all of its files since I started working on it
 
 ![Dashboard overview](docs/dashboard-overview.png)
 
